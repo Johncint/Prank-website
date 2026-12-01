@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Security Alert</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
+    background: #000;
+    color: #ff3b3b;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    text-align: center;
+  }
+  body.shake { animation: shake .35s linear infinite; }
+  @keyframes shake {
+    0%,100% { transform: translate(0,0); }
+    25% { transform: translate(-2px,1px); }
+    50% { transform: translate(2px,-1px); }
+    75% { transform: translate(-1px,-2px); }
+  }
+  .card {
+    width: 100%;
+    max-width: 440px;
+    background: #0d0000;
+    border: 1px solid #3a0000;
+    border-radius: 16px;
+    padding: 26px 18px;
+    box-shadow: 0 0 40px rgba(255,0,0,.25), inset 0 0 60px rgba(255,0,0,.05);
+  }
+  .warn {
+    font-size: 58px;
+    margin-bottom: 10px;
+    animation: flash .8s infinite alternate;
+  }
+  @keyframes flash {
+    from { opacity: 1; filter: drop-shadow(0 0 12px red); }
+    to { opacity: .45; filter: drop-shadow(0 0 2px red); }
+  }
+  h1 {
+    font-size: 19px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    color: #ff2d2d;
+  }
+  .sub {
+    font-size: 12px;
+    color: #a33;
+    margin-bottom: 16px;
+    letter-spacing: 1px;
+  }
+  .log {
+    text-align: left;
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 11.5px;
+    line-height: 1.65;
+    color: #ff5555;
+    background: #140000;
+    border: 1px solid #2a0000;
+    border-radius: 10px;
+    padding: 10px 12px;
+    height: 210px;
+    overflow: hidden;
+    margin-bottom: 14px;
+    white-space: pre-wrap;
+  }
+  .log .ok { color: #ff2d2d; font-weight: 700; }
+  .log .warnline { color: #ffb000; font-weight: 700; }
+  .bar {
+    width: 100%;
+    height: 8px;
+    background: #2a0000;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+  .fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ff0000, #ff6b00);
+    box-shadow: 0 0 12px red;
+    transition: width .3s ease;
+  }
+  .status {
+    font-size: 11.5px;
+    color: #a33;
+    font-family: ui-monospace, monospace;
+    min-height: 18px;
+    margin-bottom: 10px;
+  }
+  .countdown {
+    font-size: 34px;
+    font-weight: 800;
+    color: #ff2d2d;
+    font-family: ui-monospace, monospace;
+    letter-spacing: 2px;
+    text-shadow: 0 0 18px red;
+    min-height: 42px;
+    animation: flash .6s infinite alternate;
+  }
+  .punchline { display: none; animation: pop .6s ease; }
+  @keyframes pop {
+    from { transform: scale(.7); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .punchline .big { font-size: 72px; margin-bottom: 10px; }
+  .punchline h2 {
+    font-size: 26px;
+    color: #fff;
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+  }
+  .punchline p { font-size: 15px; color: #888; line-height: 1.6; }
+  .popup-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.75);
+    z-index: 999;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    animation: fadeIn .3s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .popup-box {
+    width: 100%;
+    max-width: 380px;
+    background: #1a0000;
+    border: 2px solid #ff2d2d;
+    border-radius: 14px;
+    padding: 22px 18px;
+    text-align: center;
+    box-shadow: 0 0 50px rgba(255,0,0,.5);
+    animation: popIn .4s ease;
+  }
+  @keyframes popIn {
+    from { transform: scale(.6); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .popup-icon { font-size: 52px; margin-bottom: 10px; animation: flash .7s infinite alternate; }
+  .popup-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: #ff2d2d;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .popup-text {
+    font-size: 13px;
+    color: #ff8888;
+    line-height: 1.6;
+    margin-bottom: 16px;
+  }
+  .popup-text b { color: #ff2d2d; }
+  .popup-btn {
+    width: 100%;
+    padding: 12px;
+    background: #ff2d2d;
+    color: #000;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    animation: pulseBtn 1s infinite alternate;
+  }
+  @keyframes pulseBtn {
+    from { box-shadow: 0 0 8px rgba(255,45,45,.5); }
+    to { box-shadow: 0 0 22px rgba(255,45,45,.9); }
+  }
+  .popup-credit {
+    margin-top: 12px;
+    font-size: 10px;
+    color: #663333;
+    letter-spacing: 1px;
+  }
+  .name-tag {
+    margin-top: 14px;
+    font-size: 10px;
+    color: #663333;
+    letter-spacing: 1px;
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div id="scan">
+      <div class="warn">⚠️</div>
+      <h1>Critical Alert</h1>
+      <div class="sub">UNAUTHORIZED ACCESS DETECTED</div>
+      <div class="log" id="log"></div>
+      <div class="bar"><div class="fill" id="fill"></div></div>
+      <div class="status" id="status">initializing…</div>
+      <div class="countdown" id="countdown"></div>
+      <div class="name-tag">SYSTEM DIAGNOSTIC BY JOHNcint F BAGONOC</div>
+    </div>
+
+    <div class="punchline" id="punchline">
+      <div class="big">😂</div>
+      <h2>GOTCHA!</h2>
+      <p>Relax — nothing was accessed.<br>Your phone is 100% fine.<br>— Johncint F Bagonoc 😄</p>
+    </div>
+  </div>
+
+  <div class="popup-overlay" id="popup">
+    <div class="popup-box">
+      <div class="popup-icon">🦠</div>
+      <div class="popup-title">⚠ Virus Detected ⚠</div>
+      <div class="popup-text">
+        <b>WARNING:</b> Your device has been infected with<br>
+        <b>4 malicious viruses</b> and <b>2 trojans</b>.<br><br>
+        Immediate action required.<br>
+        Detected by: <b>Johncint F Bagonoc</b>
+      </div>
+      <button class="popup-btn" id="popupBtn">Remove Now</button>
+      <div class="popup-credit">SYSTEM SCAN BY JOHNcint F BAGONOC</div>
+    </div>
+  </div>
+
+<script>
+  const logEl = document.getElementById('log');
+  const fill = document.getElementById('fill');
+  const status = document.getElementById('status');
+  const countdown = document.getElementById('countdown');
+  const scan = document.getElementById('scan');
+  const punchline = document.getElementById('punchline');
+  const body = document.body;
+  const popup = document.getElementById('popup');
+  const popupBtn = document.getElementById('popupBtn');
+
+  const lines = [
+    "> establishing connection…",
+    "> bypassing firewall… <span class='ok'>OK</span>",
+    "> scanning device… <span class='ok'>FOUND</span>",
+    "> reading device model… <span class='ok'>OK</span>",
+    "> checking gallery… <span class='ok'>ACCESSED</span>",
+    "> counting photos… <span class='ok'>DONE</span>",
+    "> reading messages… <span class='ok'>ACCESSED</span>",
+    "> checking contacts… <span class='ok'>ACCESSED</span>",
+    "> locating device… <span class='ok'>LOCKED</span>",
+    "> reading browser history… <span class='ok'>ACCESSED</span>",
+    "> scanning for viruses… <span class='warnline'>4 FOUND</span>",
+    "> scanning for trojans… <span class='warnline'>2 FOUND</span>",
+    "> collecting data… <span class='ok'>OK</span>",
+    "> compressing files… <span class='ok'>OK</span>",
+    "> uploading to server…",
+    "> upload complete <span class='ok'>99%</span>",
+    "> <span class='warnline'>WARNING: data secured</span>",
+    "> finalizing…"
+  ];
+
+  let i = 0;
+  const lineTimer = setInterval(() => {
+    if (i < lines.length) {
+      logEl.innerHTML += lines[i] + "\n";
+      logEl.scrollTop = logEl.scrollHeight;
+      i++;
+    } else {
+      clearInterval(lineTimer);
+    }
+  }, 650);
+
+  let p = 0;
+  const barTimer = setInterval(() => {
+    p += Math.random() * 7 + 3;
+    if (p >= 99) {
+      p = 99;
+      clearInterval(barTimer);
+      status.textContent = "99% — finalizing…";
+      showPopup();
+    } else {
+      status.textContent = `uploading ${Math.floor(p)}%`;
+    }
+    fill.style.width = p + '%';
+  }, 350);
+
+  function showPopup() {
+    popup.style.display = 'flex';
+    body.classList.add('shake');
+  }
+
+  popupBtn.addEventListener('click', () => {
+    popup.style.display = 'none';
+    body.classList.remove('shake');
+    startCountdown();
+  });
+
+  function startCountdown() {
+    let n = 3;
+    countdown.textContent = "SELF-DESTRUCT IN " + n;
+    body.classList.add('shake');
+    const cd = setInterval(() => {
+      n--;
+      if (n > 0) {
+        countdown.textContent = "SELF-DESTRUCT IN " + n;
+      } else {
+        clearInterval(cd);
+        countdown.textContent = "";
+        body.classList.remove('shake');
+        scan.style.display = 'none';
+        punchline.style.display = 'block';
+      }
+    }, 1400);
+  }
+</script>
+</body>
+</html>
